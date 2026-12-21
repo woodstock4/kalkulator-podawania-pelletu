@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Podawania Pelletu</title>
+  <style>
+    :root {
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --accent: #0284c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --surface: #f8fafc;
+      --surface-alt: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --mod-bg: #f0f9ff;
+      --mod-border: #bae6fd;
+      --res1-bg: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      --res1-border: #f59e0b;
+      --res1-label: #92400e;
+      --res1-val: #b45309;
+      --res1-sub: #78350f;
+      --res2-bg: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      --res2-border: #0284c7;
+      --res2-label: #075985;
+      --res2-val: #0369a1;
+      --res2-sub: #0c4a6e;
+      --cell-bg: rgba(255, 255, 255, 0.72);
+      --bar-max: #fcd34d;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    html.dark {
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --accent: #38bdf8;
+      --bg: #090d16;
+      --card: #111827;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --card-border: #1e293b;
+      --danger: #f87171;
+      --danger-bg: rgba(127, 29, 29, 0.35);
+      --danger-border: #991b1b;
+      --mod-bg: rgba(12, 74, 110, 0.35);
+      --mod-border: #0369a1;
+      --res1-bg: linear-gradient(135deg, rgba(120, 53, 15, 0.45) 0%, rgba(146, 64, 14, 0.3) 100%);
+      --res1-border: #d97706;
+      --res1-label: #fcd34d;
+      --res1-val: #fbbf24;
+      --res1-sub: #fde68a;
+      --res2-bg: linear-gradient(135deg, rgba(12, 74, 110, 0.5) 0%, rgba(7, 89, 133, 0.35) 100%);
+      --res2-border: #0284c7;
+      --res2-label: #7dd3fc;
+      --res2-val: #38bdf8;
+      --res2-sub: #bae6fd;
+      --cell-bg: rgba(15, 23, 42, 0.65);
+      --bar-max: #b45309;
+      --shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 580px;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--card-border);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    header {
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    p.subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .theme-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .mode-btn span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    summary {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "▼"; font-size: 0.7rem; transition: transform 0.2s; }
+    details[open] summary::after { transform: rotate(180deg); }
+
+    .weigh-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 480px) {
+      .weigh-grid { grid-template-columns: 1fr 1fr; }
+      .weigh-grid button { grid-column: span 2; }
+    }
+
+    .weigh-field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input[type="number"] {
+      width: 100%;
+      padding: 8px 36px 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+      background: var(--card);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-wrap input[type="number"]:focus {
+      border-color: var(--primary);
+    }
+
+    .input-wrap .unit {
+      position: absolute;
+      right: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    button.btn-small {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      height: 38px;
+      transition: background 0.2s;
+    }
+
+    button.btn-small:hover {
+      background: var(--primary-hover);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 18px;
+    }
+
+    .control-item {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .control-item.mod-highlight {
+      background: var(--mod-bg);
+      border-color: var(--mod-border);
+    }
+
+    .control-item.hidden {
+      display: none;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .control-header label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .num-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .num-badge input[type="number"] {
+      width: 92px;
+      padding: 4px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-align: right;
+      color: var(--text);
+      background: var(--card);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num-badge input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .num-badge .unit-lbl {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 48px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    input[type="range"].mod-slider::-webkit-slider-thumb {
+      background: var(--accent);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.08);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+
+    input[type="range"].mod-slider::-moz-range-thumb {
+      background: var(--accent);
+    }
+
+    .alert {
+      display: none;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .results-dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .results-dual { grid-template-columns: 1fr; }
+    }
+
+    .result-box {
+      background: var(--res1-bg);
+      border: 2px solid var(--res1-border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-box.mod-box {
+      background: var(--res2-bg);
+      border-color: var(--res2-border);
+    }
+
+    .result-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--res1-label);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .mod-box .result-label {
+      color: var(--res2-label);
+    }
+
+    .split-times {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 6px 0 8px 0;
+    }
+
+    .time-cell {
+      background: var(--cell-bg);
+      border-radius: 8px;
+      padding: 6px 4px;
+    }
+
+    .time-cell-title {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .time-cell-val {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--res1-val);
+      margin-top: 2px;
+    }
+
+    .mod-box .time-cell-val {
+      color: var(--res2-val);
+    }
+
+    .result-sub {
+      font-size: 0.78rem;
+      color: var(--res1-sub);
+    }
+
+    .mod-box .result-sub {
+      color: var(--res2-sub);
+    }
+
+    .cycle-bar-wrap {
+      margin-bottom: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cycle-bar-lbl {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .cycle-bar {
+      height: 12px;
+      background: var(--surface-alt);
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .cycle-fill-max {
+      background: var(--bar-max);
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transition: width 0.15s ease;
+    }
+
+    .cycle-fill-actual {
+      background: var(--accent);
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transition: width 0.15s ease;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      border-top: 1px solid var(--card-border);
+      padding-top: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-item {
+      background: var(--surface);
+      padding: 10px 6px;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid var(--card-border);
+    }
+
+    .stat-val {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>🔥 Kalkulator Podawania Pelletu</h1>
+      <p class="subtitle">z wyborem czasu podawania</p>
+    </div>
+    <button type="button" class="theme-btn" id="themeToggle" title="Przełącz motyw">
+      <span id="themeIcon">🌙</span>
+      <span id="themeText">Ciemny</span>
+    </button>
+  </header>
+
+  <div class="mode-switch">
+    <button type="button" class="mode-btn active" id="modeFixedCycle">
+      Stały okres cyklu: 20 s (3/min)
+      <span>Kostrzewa / Estyma / Platinium Bio</span>
+    </button>
+    <button type="button" class="mode-btn" id="modeFixedPause">
+      Zadany czas przerwy w podawaniu
+      <span>np. Plum / Tech / Pello</span>
+    </button>
+  </div>
+
+  <details>
+    <summary>⚖️ Oblicz wydajność podajnika z próby ważania</summary>
+    <div class="weigh-grid">
+      <div class="weigh-field">
+        <label for="sampleGrams">Masa próbki</label>
+        <div class="input-wrap">
+          <input type="number" id="sampleGrams" value="1037" min="1" step="1">
+          <span class="unit">g</span>
+        </div>
+      </div>
+      <div class="weigh-field">
+        <label for="sampleMinutes">Czas testu</label>
+        <div class="input-wrap">
+          <input type="number" id="sampleMinutes" value="10" min="1" max="60" step="1">
+          <span class="unit">min</span>
+        </div>
+      </div>
+      <button type="button" class="btn-small" id="applyWeighBtn">Użyj wyniku pomiaru</button>
+    </div>
+  </details>
+
+  <div class="controls">
+    <div class="control-item hidden" id="pauseTimeControl">
+      <div class="control-header">
+        <label for="pauseTime">Stały czas przerwy</label>
+        <div class="num-badge">
+          <input type="number" id="pauseTime" value="20.0" min="5.0" max="60.0" step="0.1">
+          <span class="unit-lbl">s</span>
+        </div>
+      </div>
+      <input type="range" id="pauseTimeRange" value="20.0" min="5.0" max="60.0" step="0.1">
+    </div>
+
+    <div class="control-item">
+      <div class="control-header">
+        <label for="feederRate">Wydajność podajnika</label>
+        <div class="num-badge">
+          <input type="number" id="feederRate" value="6.222" min="0.250" max="40.000" step="0.001">
+          <span class="unit-lbl">kg/h</span>
+        </div>
+      </div>
+      <input type="range" id="feederRateRange" value="6.222" min="0.250" max="40.000" step="0.001">
+    </div>
+
+    <div class="control-item">
+      <div class="control-header">
+        <label for="targetPower">Moc nominalna kotła (100%)</label>
+        <div class="num-badge">
+          <input type="number" id="targetPower" value="10.0" min="1.0" max="50.0" step="0.1">
+          <span class="unit-lbl">kW</span>
+        </div>
+      </div>
+      <input type="range" id="targetPowerRange" value="10.0" min="1.0" max="50.0" step="0.1">
+    </div>
+
+    <div class="control-item mod-highlight">
+      <div class="control-header">
+        <label for="modulation">Ograniczenie modulacji mocy</label>
+        <div class="num-badge">
+          <input type="number" id="modulation" value="80" min="20" max="100" step="1">
+          <span class="unit-lbl">%</span>
+        </div>
+      </div>
+      <input type="range" class="mod-slider" id="modulationRange" value="80" min="20" max="100" step="1">
+    </div>
+
+    <div class="control-item">
+      <div class="control-header">
+        <label for="efficiency">Sprawność kotła</label>
+        <div class="num-badge">
+          <input type="number" id="efficiency" value="90.0" min="50.0" max="100.0" step="0.1">
+          <span class="unit-lbl">%</span>
+        </div>
+      </div>
+      <input type="range" id="efficiencyRange" value="90.0" min="50.0" max="100.0" step="0.1">
+    </div>
+
+    <div class="control-item">
+      <div class="control-header">
+        <label for="calorific">Kaloryczność pelletu</label>
+        <div class="num-badge">
+          <input type="number" id="calorific" value="4.8" min="3.5" max="5.5" step="0.1">
+          <span class="unit-lbl">kWh/kg</span>
+        </div>
+      </div>
+      <input type="range" id="calorificRange" value="4.8" min="3.5" max="5.5" step="0.1">
+    </div>
+  </div>
+
+  <div id="overloadAlert" class="alert">
+    ⚠️ Moc 100% przekracza wydajność podajnika (max <span id="maxPowerSpan">0.00</span> kW)!
+  </div>
+
+  <div class="results-dual">
+    <div class="result-box">
+      <div class="result-label">Nastawa MAX (dla 100%)</div>
+      <div class="split-times">
+        <div class="time-cell">
+          <div class="time-cell-title">Podawanie</div>
+          <div class="time-cell-val" id="feedMaxVal">7.44 s</div>
+        </div>
+        <div class="time-cell">
+          <div class="time-cell-title">Przerwa</div>
+          <div class="time-cell-val" id="pauseMaxVal">12.56 s</div>
+        </div>
+      </div>
+      <div class="result-sub">Okres cyklu: <strong id="cycleMaxLbl">20 s</strong> (<strong id="nomPowerLbl">10.0 kW</strong>)</div>
+    </div>
+
+    <div class="result-box mod-box">
+      <div class="result-label">Praca po modulacji (<span id="modPctLbl">80</span>%)</div>
+      <div class="split-times">
+        <div class="time-cell">
+          <div class="time-cell-title">Podawanie</div>
+          <div class="time-cell-val" id="feedModVal">5.95 s</div>
+        </div>
+        <div class="time-cell">
+          <div class="time-cell-title">Przerwa</div>
+          <div class="time-cell-val" id="pauseModVal">14.05 s</div>
+        </div>
+      </div>
+      <div class="result-sub">Okres cyklu: <strong id="cycleModLbl">20 s</strong> (<strong id="modPowerLbl">8.00 kW</strong>)</div>
+    </div>
+  </div>
+
+  <div class="cycle-bar-wrap">
+    <div class="cycle-bar-lbl">
+      <span>Wypełnienie (po mod.): <strong id="dutyCycle">29.77%</strong></span>
+      <span>Dawka / cykl (po mod.): <strong id="dosePerCycle">10.28 g</strong></span>
+    </div>
+    <div class="cycle-bar">
+      <div class="cycle-fill-max" id="cycleFillMax" style="width: 37.21%;"></div>
+      <div class="cycle-fill-actual" id="cycleFillActual" style="width: 29.77%;"></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-item">
+      <div class="stat-val" id="fuelHourly">1.85 kg/h</div>
+      <div class="stat-lbl">Spalanie (po mod.)</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val" id="fuelDaily">44.44 kg</div>
+      <div class="stat-lbl">Praca ciągła 24 h</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val" id="maxPower">26.87 kW</div>
+      <div class="stat-lbl">Moc max podajnika</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ESTYMA_FIXED_CYCLE = 20;
+  const fieldDecimals = {
+    pauseTime: 1,
+    feederRate: 3,
+    targetPower: 1,
+    modulation: 0,
+    efficiency: 1,
+    calorific: 1,
+    sampleGrams: 0,
+    sampleMinutes: 0
+  };
+  const paramIds = ['pauseTime', 'feederRate', 'targetPower', 'modulation', 'efficiency', 'calorific'];
+  let calcMode = 'fixedCycle';
+
+  function applyTheme(isDark) {
+    document.documentElement.classList.toggle('dark', isDark);
+    document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+    document.getElementById('themeText').textContent = isDark ? 'Jasny' : 'Ciemny';
+  }
+
+  function initTheme() {
+    let isDark = true;
+    try {
+      const savedTheme = localStorage.getItem('pellet_theme');
+      if (savedTheme === 'light') isDark = false;
+      else if (savedTheme === 'dark') isDark = true;
+      else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        isDark = false;
+      }
+    } catch (e) {}
+    applyTheme(isDark);
+  }
+
+  document.getElementById('themeToggle').addEventListener('click', function () {
+    const isDark = !document.documentElement.classList.contains('dark');
+    applyTheme(isDark);
+    try {
+      localStorage.setItem('pellet_theme', isDark ? 'dark' : 'light');
+    } catch (e) {}
+  });
+
+  function formatField(id, value) {
+    const num = parseFloat(value);
+    if (isNaN(num)) return '';
+    const dec = fieldDecimals[id] !== undefined ? fieldDecimals[id] : 2;
+    return num.toFixed(dec);
+  }
+
+  function updateModeUI() {
+    document.getElementById('modeFixedCycle').classList.toggle('active', calcMode === 'fixedCycle');
+    document.getElementById('modeFixedPause').classList.toggle('active', calcMode === 'fixedPause');
+    document.getElementById('pauseTimeControl').classList.toggle('hidden', calcMode === 'fixedCycle');
+  }
+
+  function setMode(mode) {
+    calcMode = mode;
+    updateModeUI();
+    try {
+      localStorage.setItem('pellet_v6_mode', mode);
+    } catch (e) {}
+    calculate();
+  }
+
+  function syncInputs(id, value) {
+    const numEl = document.getElementById(id);
+    const rangeEl = document.getElementById(id + 'Range');
+    const formatted = formatField(id, value);
+    if (numEl) numEl.value = formatted;
+    if (rangeEl) rangeEl.value = formatted;
+  }
+
+  function loadSaved() {
+    try {
+      const savedMode = localStorage.getItem('pellet_v6_mode');
+      if (savedMode === 'fixedCycle' || savedMode === 'fixedPause') {
+        calcMode = savedMode;
+      }
+    } catch (e) {}
+    updateModeUI();
+
+    paramIds.forEach(function (id) {
+      try {
+        const saved = localStorage.getItem('pellet_v6_' + id);
+        if (saved !== null) {
+          syncInputs(id, saved);
+        }
+      } catch (e) {}
+    });
+  }
+
+  function saveValues() {
+    paramIds.forEach(function (id) {
+      try {
+        const val = document.getElementById(id).value;
+        localStorage.setItem('pellet_v6_' + id, val);
+      } catch (e) {}
+    });
+  }
+
+  function calculate() {
+    saveValues();
+
+    const pauseSetting = parseFloat(document.getElementById('pauseTime').value) || 20;
+    const feederRate = parseFloat(document.getElementById('feederRate').value) || 0;
+    const targetPower = parseFloat(document.getElementById('targetPower').value) || 0;
+    const modulation = (parseFloat(document.getElementById('modulation').value) || 100) / 100;
+    const efficiency = (parseFloat(document.getElementById('efficiency').value) || 90) / 100;
+    const calorific = parseFloat(document.getElementById('calorific').value) || 4.8;
+
+    if (feederRate <= 0 || efficiency <= 0 || calorific <= 0) return;
+
+    const requiredKgHMax = targetPower / (calorific * efficiency);
+    const maxPossiblePower = feederRate * calorific * efficiency;
+
+    let dutyRatioMax = requiredKgHMax / feederRate;
+    const alertBox = document.getElementById('overloadAlert');
+
+    if (dutyRatioMax > 1) {
+      alertBox.style.display = 'block';
+      document.getElementById('maxPowerSpan').textContent = maxPossiblePower.toFixed(2);
+      dutyRatioMax = 1;
+    } else {
+      alertBox.style.display = 'none';
+    }
+
+    const dutyRatioActual = dutyRatioMax * modulation;
+
+    let feedMax, pauseMax, cycleMax;
+    let feedMod, pauseMod, cycleMod;
+
+    if (calcMode === 'fixedCycle') {
+      cycleMax = ESTYMA_FIXED_CYCLE;
+      feedMax = dutyRatioMax * cycleMax;
+      pauseMax = cycleMax - feedMax;
+
+      cycleMod = ESTYMA_FIXED_CYCLE;
+      feedMod = dutyRatioActual * cycleMod;
+      pauseMod = cycleMod - feedMod;
+    } else {
+      if (pauseSetting <= 0) return;
+      pauseMax = pauseSetting;
+      feedMax = dutyRatioMax >= 0.9999 ? Infinity : (pauseMax * dutyRatioMax) / (1 - dutyRatioMax);
+      cycleMax = isFinite(feedMax) ? feedMax + pauseMax : Infinity;
+
+      pauseMod = pauseSetting;
+      feedMod = dutyRatioActual >= 0.9999 ? Infinity : (pauseMod * dutyRatioActual) / (1 - dutyRatioActual);
+      cycleMod = isFinite(feedMod) ? feedMod + pauseMod : Infinity;
+    }
+
+    const actualPower = targetPower * modulation;
+    const requiredKgHActual = requiredKgHMax * modulation;
+    const gramsPerSecond = (feederRate * 1000) / 3600;
+    const doseGramsMod = isFinite(feedMod) ? feedMod * gramsPerSecond : Infinity;
+
+    const dutyPercentMax = dutyRatioMax * 100;
+    const dutyPercentActual = dutyRatioActual * 100;
+
+    document.getElementById('feedMaxVal').textContent = isFinite(feedMax) ? feedMax.toFixed(2) + ' s' : 'ciągła';
+    document.getElementById('pauseMaxVal').textContent = pauseMax.toFixed(2) + ' s';
+    document.getElementById('cycleMaxLbl').textContent = isFinite(cycleMax)
+      ? (calcMode === 'fixedCycle' ? '20 s' : cycleMax.toFixed(2) + ' s')
+      : '∞';
+    document.getElementById('nomPowerLbl').textContent = targetPower.toFixed(1) + ' kW';
+
+    document.getElementById('modPctLbl').textContent = Math.round(modulation * 100);
+    document.getElementById('feedModVal').textContent = isFinite(feedMod) ? feedMod.toFixed(2) + ' s' : 'ciągła';
+    document.getElementById('pauseModVal').textContent = pauseMod.toFixed(2) + ' s';
+    document.getElementById('cycleModLbl').textContent = isFinite(cycleMod)
+      ? (calcMode === 'fixedCycle' ? '20 s' : cycleMod.toFixed(2) + ' s')
+      : '∞';
+    document.getElementById('modPowerLbl').textContent = actualPower.toFixed(2) + ' kW';
+
+    document.getElementById('dutyCycle').textContent = dutyPercentActual.toFixed(2) + '%';
+    document.getElementById('dosePerCycle').textContent = isFinite(doseGramsMod) ? doseGramsMod.toFixed(2) + ' g' : 'ciągła';
+    document.getElementById('cycleFillMax').style.width = Math.min(dutyPercentMax, 100).toFixed(2) + '%';
+    document.getElementById('cycleFillActual').style.width = Math.min(dutyPercentActual, 100).toFixed(2) + '%';
+
+    document.getElementById('fuelHourly').textContent = requiredKgHActual.toFixed(2) + ' kg/h';
+    document.getElementById('fuelDaily').textContent = (requiredKgHActual * 24).toFixed(2) + ' kg';
+    document.getElementById('maxPower').textContent = maxPossiblePower.toFixed(2) + ' kW';
+  }
+
+  document.getElementById('modeFixedCycle').addEventListener('click', function () { setMode('fixedCycle'); });
+  document.getElementById('modeFixedPause').addEventListener('click', function () { setMode('fixedPause'); });
+
+  paramIds.forEach(function (id) {
+    const numEl = document.getElementById(id);
+    const rangeEl = document.getElementById(id + 'Range');
+
+    rangeEl.addEventListener('input', function () {
+      numEl.value = formatField(id, this.value);
+      calculate();
+    });
+
+    numEl.addEventListener('input', function () {
+      rangeEl.value = this.value;
+      calculate();
+    });
+
+    numEl.addEventListener('blur', function () {
+      if (this.value !== '') {
+        this.value = formatField(id, this.value);
+      }
+    });
+  });
+
+  ['sampleGrams', 'sampleMinutes'].forEach(function (id) {
+    const el = document.getElementById(id);
+    el.addEventListener('blur', function () {
+      if (this.value !== '') {
+        this.value = formatField(id, this.value);
+      }
+    });
+  });
+
+  document.getElementById('applyWeighBtn').addEventListener('click', function () {
+    const grams = parseFloat(document.getElementById('sampleGrams').value) || 0;
+    const mins = parseFloat(document.getElementById('sampleMinutes').value) || 1;
+    if (grams > 0 && mins > 0) {
+      const kgPerHour = (grams / 1000) * (60 / mins);
+      syncInputs('feederRate', kgPerHour);
+      calculate();
+    }
+  });
+
+  initTheme();
+  loadSaved();
+  calculate();
+</script>
+
+</body>
+</html>
