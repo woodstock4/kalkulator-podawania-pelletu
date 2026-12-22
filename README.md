@@ -15,6 +15,14 @@ Interaktywny kalkulator online do precyzyjnego doboru czasów podawania i przerw
 - **Ciemny i jasny motyw (Dark / Light Mode)** oraz automatyczne zapamiętywanie ostatnich ustawień w pamięci przeglądarki (`localStorage`).
 
 ---
+## Szybki start
+
+### 1. Kalkulator w przeglądarce (`index.html`)
+Wystarczy otworzyć plik `index.html` dwuklikiem w dowolnej przeglądarce (działa też offline na telefonie i komputerze).
+
+lub link https://woodstock4.github.io/kalkulator-podawania-pelletu/
+
+---
 
 ## 📐 Model matematyczny i wzory
 
