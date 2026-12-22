@@ -56,15 +56,6 @@ $$m_{\text{dawka}} = t_{\text{pod}} \cdot \frac{\dot{m}_{\text{pod}} \cdot 1000}
 
 ---
 
-## 🚀 Uruchomienie na GitHub Pages
-
-Projekt składa się z pojedynczego, samodzielnego pliku `index.html` bez zewnętrznych bibliotek:
-1. Wgraj zawartość repozytorium na GitHub.
-2. Przejdź do **Settings → Pages**.
-3. W sekcji **Branch** wybierz `main` i kliknij **Save**.
-
----
-
 ## 📄 Licencja
 
 Projekt udostępniany na warunkach licencji **MIT** — szczegóły w pliku [`LICENSE`](./LICENSE).
