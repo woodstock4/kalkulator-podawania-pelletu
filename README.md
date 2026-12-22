@@ -1,6 +1,6 @@
 # 🔥 Kalkulator Podawania Pelletu (Estyma / Plum / Tech)
 
-Interaktywny kalkulator online do precyzyjnego doboru czasów podawania i przerwy dla palników pelletowych, obsługujący zarówno sterowniki ze **stałym okresem cyklu** (np. Kostrzewa / Estyma Platinum Bio — cykl 20 s), jak i regulatory ze **stałym czasem przerwy** (np. Plum ecoMAX, Tech, Pello).
+Interaktywny kalkulator online do precyzyjnego doboru czasów podawania i przerwy dla palników pelletowych, obsługujący zarówno sterowniki ze **stałym okresem cyklu** (np. Kostrzewa / Estyma Platinum Bio — 3 cykle po 20 s), jak i regulatory z **zadanym czasem przerwy** (np. Plum ecoMAX, Tech, Pello).
 
 ---
 
